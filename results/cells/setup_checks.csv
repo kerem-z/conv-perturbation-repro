@@ -1,0 +1,13 @@
+check,variant,cells,equal_to_paper,contradict_paper
+padding,reflect,120,120,0
+padding,zero,120,113,7
+padding,replicate,120,113,7
+padding,symmetric,120,114,6
+padding,circular,120,113,7
+motion angle,0 degrees is the centre column,80,80,0
+motion angle,0 and 90 degrees swapped,80,62,18
+motion angle,45 and 135 degrees swapped,80,50,30
+motion angle,both swapped,80,32,48
+sharpen kernel,"the drawing, a diamond",15,15,0
+sharpen kernel,the written rule,15,11,4
+sharpen kernel,the written rule with its stated count,15,6,9

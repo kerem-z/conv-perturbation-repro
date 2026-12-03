@@ -1,0 +1,9 @@
+bounds,s,queries,safe,unsafe,total_pieces,closed_at_once,median_first_layer_width
+folded,3,135,133,2,1093,57,0.337004
+first_layer_only,3,135,133,2,1277,49,0.337004
+property_only,3,135,133,2,9179,3,3.662084
+no_folding,3,135,133,2,10705,2,3.662084
+folded,9,135,77,58,1907,5,1.484286
+first_layer_only,9,135,77,58,2083,4,1.484286
+property_only,9,135,77,58,7663,0,11.043697
+no_folding,9,135,77,58,8611,0,11.043697

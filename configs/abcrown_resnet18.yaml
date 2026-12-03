@@ -1,0 +1,17 @@
+general:
+  device: cuda
+  complete_verifier: bab
+  save_adv_example: true
+  conv_mode: matrix
+solver:
+  batch_size: 2
+  auto_enlarge_batch_size: false
+  bound_prop_method: crown
+bab:
+  timeout: 300
+  branching:
+    method: naive
+    input_split:
+      enable: true
+attack:
+  pgd_order: before

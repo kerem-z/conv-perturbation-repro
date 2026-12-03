@@ -1,0 +1,16 @@
+[project]
+name = "convverify"
+version = "1.0.0"
+description = "Reproduction of Brückner and Lomuscio (AAAI 2025), verification against parameterised convolution kernels"
+requires-python = ">=3.12"
+dependencies = ["numpy", "onnx", "onnxruntime", "scipy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
