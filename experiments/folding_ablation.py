@@ -7,7 +7,9 @@ for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 import numpy as np
 
-from common import QUERIES, write_csv
+import time
+
+from common import QUERIES, run_queries, write_csv
 from convverify import encoding, networks, verifier
 
 NETS, IMAGES = {}, {}
@@ -39,10 +41,11 @@ def main():
     a = ap.parse_args()
     queries = [(bounds, n, i, s, z) for s in (3, 9) for bounds in verifier.BOUNDS for z in (0.2, 0.6, 1.0)
                for n in networks.MNIST_FC_NETWORKS for i in networks.MNIST_FC_IMAGES]
+    start = time.perf_counter()
     with mp.Pool(a.workers, initializer=load) as pool:
-        rows = pool.map(run, queries, chunksize=1)
+        rows, _ = run_queries(pool, run, queries, "    ablation")
     write_csv(QUERIES / "folding_ablation.csv", rows)
-    print(f"{len(rows)} queries written")
+    print(f"{len(rows)} queries in {time.perf_counter() - start:.0f} s, written to results/queries/folding_ablation.csv")
 
 
 if __name__ == "__main__":

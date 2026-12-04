@@ -60,5 +60,27 @@ def compare_cell(counts, paper):
     return equal, counts["UNSAFE"] > u + t or counts["SAFE"] > v + t
 
 
+def progress(results, total, desc):
+    try:
+        from tqdm import tqdm
+    except ImportError:
+        return results
+    return tqdm(results, total=total, desc=desc, unit="q", ncols=100, mininterval=0.3, file=sys.stdout)
+
+
+def run_queries(pool, run, queries, desc):
+    rows, counts = [], Counter()
+    bar = progress(pool.imap(run, queries, chunksize=4), len(queries), desc)
+    for row in bar:
+        rows.append(row)
+        counts[row["status"]] += 1
+        if hasattr(bar, "set_postfix_str") and len(rows) % 25 == 0:
+            bar.set_postfix_str(f"safe {counts['SAFE']}  unsafe {counts['UNSAFE']}  timeout {counts['TIMEOUT']}", refresh=False)
+    if hasattr(bar, "set_postfix_str"):
+        bar.set_postfix_str(f"safe {counts['SAFE']}  unsafe {counts['UNSAFE']}  timeout {counts['TIMEOUT']}")
+        bar.close()
+    return rows, counts
+
+
 def grid(networks, images, families=kernels.FAMILIES, sizes=kernels.SIZES, strengths=kernels.STRENGTHS):
     return [(f, s, z, n, i) for f in families for s in sizes for z in strengths for n in networks for i in images]

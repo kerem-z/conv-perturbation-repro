@@ -5,7 +5,9 @@ import os
 for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(var, "1")
 
-from common import QUERIES, grid, write_csv
+import time
+
+from common import QUERIES, grid, run_queries, write_csv
 from convverify import kernels, networks, verifier
 from convverify.encoding import PADDINGS
 
@@ -43,10 +45,13 @@ def main():
         queries = grid(networks.MNIST_FC_NETWORKS, networks.MNIST_FC_IMAGES,
                        families=kernels.SHARPEN_RULE_VARIANTS, sizes=(5, 7, 9))
         out = QUERIES / "table1_sharpen_rule.csv"
+    start = time.perf_counter()
+    desc = a.padding if a.kernels == "paper" else "sharpen rule"
     with mp.Pool(a.workers, initializer=load) as pool:
-        rows = pool.map(run, [q + (a.padding,) for q in queries], chunksize=1)
+        rows, counts = run_queries(pool, run, [q + (a.padding,) for q in queries], f"{desc:>12}")
     write_csv(out, rows, COLUMNS)
-    print(f"{len(rows)} queries written to {out}")
+    print(f"{len(rows)} queries in {time.perf_counter() - start:.0f} s, {counts['SAFE']} safe, {counts['UNSAFE']} unsafe, "
+          f"{counts['TIMEOUT']} timeouts, written to results/queries/{out.name}")
 
 
 if __name__ == "__main__":
