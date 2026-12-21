@@ -1,0 +1,11 @@
+general:
+  device: cpu
+  complete_verifier: bab
+  save_adv_example: true
+solver:
+  batch_size: 16
+  bound_prop_method: crown
+bab:
+  timeout: 300
+attack:
+  pgd_order: before

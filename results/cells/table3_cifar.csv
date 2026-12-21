@@ -1,0 +1,17 @@
+benchmark,s,abcrown_safe,abcrown_unsafe,abcrown_timeout,abcrown_error,paper_verified,paper_unsafe,paper_timeout
+oval21,3,0,30,0,0,0,30,0
+oval21,5,0,30,0,0,0,30,0
+oval21,7,0,30,0,0,0,30,0
+oval21,9,0,30,0,0,0,30,0
+sri_resnet_a,3,0,72,0,0,0,71,1
+sri_resnet_a,5,0,72,0,0,0,72,0
+sri_resnet_a,7,0,72,0,0,0,71,1
+sri_resnet_a,9,0,72,0,0,0,72,0
+authors_resnet18,3,0,50,0,0,0,50,0
+authors_resnet18,5,0,50,0,0,0,50,0
+authors_resnet18,7,0,50,0,0,0,50,0
+authors_resnet18,9,0,50,0,0,0,50,0
+my_resnet18,3,0,50,0,0,0,50,0
+my_resnet18,5,0,50,0,0,0,50,0
+my_resnet18,7,0,50,0,0,0,50,0
+my_resnet18,9,0,50,0,0,0,50,0

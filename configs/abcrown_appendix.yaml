@@ -1,0 +1,17 @@
+general:
+  device: cpu
+  complete_verifier: bab
+  save_adv_example: true
+solver:
+  batch_size: 256
+  bound_prop_method: forward+crown
+bab:
+  timeout: 300
+  branching:
+    method: naive
+    input_split:
+      enable: true
+attack:
+  pgd_order: before
+  pgd_steps: 20
+  pgd_restarts: 5

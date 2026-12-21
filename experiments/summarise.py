@@ -1,4 +1,5 @@
 from collections import Counter, defaultdict
+from itertools import product
 from statistics import median
 
 from common import CELLS, QUERIES, cell_counts, compare_cell, paper_table, read_csv, write_csv
@@ -103,7 +104,42 @@ def folding_ablation():
     write_csv(CELLS / "folding_ablation.csv", rows)
 
 
+def appendix_tables():
+    # "" uses the CIFAR-10 test images, "_box_centre" the centres of the VNNLIB input boxes.
+    for (table, benchmark, n), variant in product(((4, "oval21", 30), (5, "sri_resnet_a", 72)), ("", "_box_centre")):
+        paths = [QUERIES / f"table{table}_{benchmark}{variant}.csv"]
+        if not paths[0].exists():
+            continue
+        paper = paper_table(benchmark)
+        cells = cell_counts([r for path in paths for r in read_csv(path)])
+        rows = []
+        for key in sorted(paper, key=lambda k: (kernels.FAMILIES.index(k[0]), k[1], k[2])):
+            complete = sum(cells[key].values()) == n
+            rows.append({"kernel": key[0], "s": key[1], "zbar": key[2], **counts(cells, key, "abcrown"),
+                         "abcrown_error": cells[key]["ERROR"], "complete": complete, **paper_counts(paper, key),
+                         "equal_to_paper": complete and compare_cell(cells[key], paper[key])[0]})
+        write_csv(CELLS / f"table{table}{variant}.csv", rows)
+
+
+def table3_cifar():
+    path = QUERIES / "table3_pixel_box_cifar.csv"
+    if not path.exists():
+        return
+    paper = {"oval21": {3: (0, 30, 0), 5: (0, 30, 0), 7: (0, 30, 0), 9: (0, 30, 0)},
+             "sri_resnet_a": {3: (0, 71, 1), 5: (0, 72, 0), 7: (0, 71, 1), 9: (0, 72, 0)},
+             "authors_resnet18": {s: (0, 50, 0) for s in (3, 5, 7, 9)},
+             "my_resnet18": {s: (0, 50, 0) for s in (3, 5, 7, 9)}}
+    cells = defaultdict(Counter)
+    for r in read_csv(path):
+        cells[(r["benchmark"], int(r["s"]))][r["status"]] += 1
+    rows = [{"benchmark": b, "s": s, "abcrown_safe": cells[(b, s)]["SAFE"], "abcrown_unsafe": cells[(b, s)]["UNSAFE"],
+             "abcrown_timeout": cells[(b, s)]["TIMEOUT"], "abcrown_error": cells[(b, s)]["ERROR"],
+             **dict(zip(("paper_verified", "paper_unsafe", "paper_timeout"), paper[b][s]))}
+            for b in paper for s in (3, 5, 7, 9)]
+    write_csv(CELLS / "table3_cifar.csv", rows)
+
+
 if __name__ == "__main__":
-    for step in (table1, table2, table3, setup_checks, folding_ablation):
+    for step in (table1, table2, table3, table3_cifar, appendix_tables, setup_checks, folding_ablation):
         step()
         print("done", step.__name__)

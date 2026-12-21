@@ -1,0 +1,3 @@
+network,image,cifar_index,label,kernel,s,zbar,status,z_star,margin,seconds
+resnet_3b2_bn_mixup_adv_4.0_bs128_lr-1,23,9613,4,box,9,0.2,SAFE,,,5.88
+resnet_3b2_bn_mixup_adv_4.0_bs128_lr-1,26,8968,8,box,9,0.4,SAFE,,,8.03
