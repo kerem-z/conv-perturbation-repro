@@ -116,7 +116,7 @@ def main():
         append_csv(out, {"image": i, "cifar_index": listed[i]["cifar_index"], "label": labels[i], "kernel": family,
                          "s": s, "zbar": zbar, "status": status, "z_star": z, "margin": m,
                          "seconds": round(seconds, 2)}, COLUMNS)
-        print(f"[{n}/{len(todo)}] image {i} {family} s={s} zbar={zbar} {status} {seconds:.1f} s", flush=True)
+        print(f"[{n:>{len(str(len(todo)))}}/{len(todo)}]  image {i:>2}  {family:<9}  s={s}  zbar={zbar}  {status:<7} {seconds:>6.1f} s", flush=True)
 
 
 if __name__ == "__main__":

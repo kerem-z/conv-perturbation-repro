@@ -39,8 +39,8 @@ def main():
                     rows.append({"benchmark": benchmark, "network": net.split("/")[-1][:-5], "image": i,
                                  "kernel": family, "s": s,
                                  "first_unsafe_z": float(STRENGTHS[hits[0]]) if hits.size else None})
-            print(f"{benchmark} image {i}: {sum(r['first_unsafe_z'] is not None for r in rows)} hits so far, "
-                  f"{time.perf_counter() - start:.0f} s", flush=True)
+            print(f"[{i + 1:>2}/{len(listed)}]  {benchmark} image {i:>2}  {sum(r['first_unsafe_z'] is not None for r in rows):>3} of {len(rows):>4} attacks hit  "
+                  f"{time.perf_counter() - start:>5.0f} s", flush=True)
     write_csv(a.out or QUERIES / f"grid_attack_appendix{'_box_centre' if a.image == 'box_centre' else ''}.csv", rows)
     print(f"{len(rows)} attacks, {sum(r['first_unsafe_z'] is not None for r in rows)} found a misclassified image")
 
