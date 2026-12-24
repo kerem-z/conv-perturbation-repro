@@ -43,9 +43,10 @@ def main():
                for n in networks.MNIST_FC_NETWORKS for i in networks.MNIST_FC_IMAGES]
     start = time.perf_counter()
     with mp.Pool(a.workers, initializer=load) as pool:
-        rows, _ = run_queries(pool, run, queries, "    ablation")
+        rows, counts = run_queries(pool, run, queries, "    ablation")
     write_csv(QUERIES / "folding_ablation.csv", rows)
-    print(f"{len(rows)} queries in {time.perf_counter() - start:.0f} s, written to results/queries/folding_ablation.csv")
+    print(f"{len(rows)} queries in {time.perf_counter() - start:.0f} s, {counts['SAFE']} safe, {counts['UNSAFE']} unsafe, "
+          "written to results/queries/folding_ablation.csv")
 
 
 if __name__ == "__main__":

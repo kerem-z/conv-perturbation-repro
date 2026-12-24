@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import random
+import time
 
 import numpy as np
 import torch
@@ -70,18 +71,26 @@ def main():
         start = ck["epoch"]
 
     for epoch in range(start, a.epochs):
+        start_time, rate = time.perf_counter(), schedule.get_last_lr()[0]
+        loss_sum = torch.zeros((), device=device)
+        hits = torch.zeros((), device=device)
         model.train()
         for x, y in train_loader:
             x, y = x.to(device), y.to(device)
             with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
-                loss = nn.functional.cross_entropy(model(x), y)
+                logits = model(x)
+                loss = nn.functional.cross_entropy(logits, y)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.step(opt)
             scaler.update()
+            loss_sum += loss.detach() * len(y)
+            hits += (logits.detach().argmax(1) == y).sum()
         schedule.step()
         logits, labels = predict(model, test_loader, device)
-        print(f"epoch {epoch + 1}: test accuracy {(logits.argmax(1) == labels).float().mean():.4f}", flush=True)
+        accuracy = (logits.argmax(1) == labels).float().mean().item()
+        print(f"epoch {epoch + 1:>3}/{a.epochs}  lr {rate:.4f}  loss {loss_sum.item() / len(train):.3f}  "
+              f"train {100 * hits.item() / len(train):.1f}%  test {100 * accuracy:.1f}%  {time.perf_counter() - start_time:.1f} s", flush=True)
         torch.save({"epoch": epoch + 1, "model": model.state_dict(), "opt": opt.state_dict(),
                     "schedule": schedule.state_dict(), "scaler": scaler.state_dict(),
                     "generator": generator.get_state()}, checkpoint + ".tmp")

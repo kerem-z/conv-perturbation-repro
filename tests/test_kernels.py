@@ -18,7 +18,7 @@ def test_examples_printed_in_the_paper():
     assert kernels.target("motion45", 3) == [[0, 0, t], [0, t, 0], [t, 0, 0]]
 
 
-def test_zero_degrees_is_the_centre_column():
+def test_zero_degrees_is_the_center_column():
     t = Fraction(1, 3)
     assert kernels.target("motion0", 3) == [[0, t, 0]] * 3
     assert kernels.target("motion90", 3) == [[0, 0, 0], [t, t, t], [0, 0, 0]]
