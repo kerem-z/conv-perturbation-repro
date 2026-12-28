@@ -55,23 +55,23 @@ class Bounds:
             return np.minimum(y0, y1), np.maximum(y0, y1)
         x0, x1 = self.b + zl[:, None] * self.w, self.b + zu[:, None] * self.w
         mid, rad = 0.5 * (x0 + x1), 0.5 * np.abs(x1 - x0)
-        centre, radius = mid @ self.first.W.T + self.first.b, rad @ np.abs(self.first.W).T
-        return centre - radius, centre + radius
+        center, radius = mid @ self.first.W.T + self.first.b, rad @ np.abs(self.first.W).T
+        return center - radius, center + radius
 
     def lower(self, zl, zu):
         lo, hi = self.first_layer(zl, zu)
         for layer in self.hidden:
             lo, hi = np.maximum(lo, 0.0), np.maximum(hi, 0.0)
             mid, rad = 0.5 * (lo + hi), 0.5 * (hi - lo)
-            centre, radius = mid @ layer.W.T + layer.b, rad @ np.abs(layer.W).T
-            lo, hi = centre - radius, centre + radius
+            center, radius = mid @ layer.W.T + layer.b, rad @ np.abs(layer.W).T
+            lo, hi = center - radius, center + radius
         lo, hi = np.maximum(lo, 0.0), np.maximum(hi, 0.0)
         mid, rad = 0.5 * (lo + hi), 0.5 * (hi - lo)
         if self.fold_property:
             margins = mid @ self.Wm.T + self.bm - rad @ np.abs(self.Wm).T
         else:
-            centre, radius = mid @ self.last.W.T + self.last.b, rad @ np.abs(self.last.W).T
-            margins = (centre - radius)[:, [self.label]] - (centre + radius)[:, self.others]
+            center, radius = mid @ self.last.W.T + self.last.b, rad @ np.abs(self.last.W).T
+            margins = (center - radius)[:, [self.label]] - (center + radius)[:, self.others]
         return margins.min(axis=1)
 
     def margins_at(self, z):

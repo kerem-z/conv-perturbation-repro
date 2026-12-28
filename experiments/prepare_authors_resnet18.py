@@ -7,7 +7,7 @@ import onnxruntime as ort
 
 from common import ROOT, read_csv
 from table2_abcrown import cifar10_test
-from convverify.onnx_export import prepend_normalisation
+from convverify.onnx_export import prepend_normalization
 
 SHA256 = "438770ba718bd9ae8270c99d7f5e4c8ed9bf915c8ea612dd1de7bbe019ffc0cd"
 MEAN = np.array([0.4914, 0.4822, 0.4465], dtype=np.float32)
@@ -27,12 +27,12 @@ def main():
     assert hashlib.sha256(open(a.onnx, "rb").read()).hexdigest() == SHA256, "not the file the authors shared"
     os.makedirs(a.out, exist_ok=True)
     out = os.path.join(a.out, "resnet18.onnx")
-    prepend_normalisation(a.onnx, out, MEAN, STD)
+    prepend_normalization(a.onnx, out, MEAN, STD)
 
     images, labels = cifar10_test()
     original, prepared = ort.InferenceSession(a.onnx), ort.InferenceSession(out)
-    normalised = (images - MEAN.reshape(1, 3, 1, 1)) / STD.reshape(1, 3, 1, 1)
-    reference = original.run(None, {original.get_inputs()[0].name: normalised})[0]
+    normalized = (images - MEAN.reshape(1, 3, 1, 1)) / STD.reshape(1, 3, 1, 1)
+    reference = original.run(None, {original.get_inputs()[0].name: normalized})[0]
     logits = logits_of(prepared, images)
     assert np.abs(logits - reference).max() < 1e-4
     accuracy = float((logits.argmax(1) == labels).mean())

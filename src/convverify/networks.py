@@ -80,9 +80,9 @@ def mnist_fc_image(index):
         hi[int(i)] = float(v)
     label = int(re.search(r"\(>= Y_\d+ Y_(\d+)\)", text).group(1))
     x = np.where(lo == 0.0, hi - eps, np.where(hi == 1.0, lo + eps, 0.5 * (lo + hi)))
-    grey = np.rint(x * 255.0)
-    assert np.abs(x - grey / 255.0).max() < 1e-6, "image is not on the k/255 grid"
-    return (grey / 255.0).reshape(28, 28), label
+    gray = np.rint(x * 255.0)
+    assert np.abs(x - gray / 255.0).max() < 1e-6, "image is not on the k/255 grid"
+    return (gray / 255.0).reshape(28, 28), label
 
 
 def mnist_fc_network(name):

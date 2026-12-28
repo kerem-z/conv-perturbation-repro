@@ -1,6 +1,8 @@
 import csv
 import os
 import sys
+import time
+import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -12,6 +14,19 @@ from convverify import kernels
 QUERIES = ROOT / "results" / "queries"
 CELLS = ROOT / "results" / "cells"
 WORK = ROOT / "work"
+
+
+def download(url, tries=4):
+    """The bytes at url. A failed download is tried again after 2, 4 and 8 seconds."""
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response:
+                return response.read()
+        except OSError as error:
+            if attempt == tries:
+                raise
+            print(f"download failed ({error}), trying again: {url}", file=sys.stderr)
+            time.sleep(2 ** attempt)
 
 
 def write_csv(path, rows, columns=None):

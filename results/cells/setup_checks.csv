@@ -4,7 +4,7 @@ padding,zero,120,113,7
 padding,replicate,120,113,7
 padding,symmetric,120,114,6
 padding,circular,120,113,7
-motion angle,0 degrees is the centre column,80,80,0
+motion angle,0 degrees is the center column,80,80,0
 motion angle,0 and 90 degrees swapped,80,62,18
 motion angle,45 and 135 degrees swapped,80,50,30
 motion angle,both swapped,80,32,48

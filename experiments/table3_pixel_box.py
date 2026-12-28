@@ -6,7 +6,7 @@ import numpy as np
 from common import QUERIES, WORK, append_csv, read_csv
 from convverify import networks, venus
 from convverify.onnx_export import box_query
-from convverify.pixel_box import check_box_counterexample, neighbourhood_box
+from convverify.pixel_box import check_box_counterexample, neighborhood_box
 
 COLUMNS = ["network", "image", "label", "s", "status", "margin", "seconds"]
 OUT = QUERIES / "table3_pixel_box.csv"
@@ -29,7 +29,7 @@ def main():
     boxes = {}
     for i, (image, label) in images.items():
         for s in (3, 5, 7, 9):
-            lo, hi = neighbourhood_box(image, s)
+            lo, hi = neighborhood_box(image, s)
             spec = work / f"image{i}_s{s}.vnnlib"
             spec.write_text(box_query(lo, hi, label))
             boxes[(i, s)] = (spec, lo, hi)

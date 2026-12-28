@@ -15,7 +15,7 @@ def main():
             row[f"distance_{kernel_class}"] = round(
                 closest_kernel_distance(data["image"], data["x"].reshape(28, 28), int(s), kernel_class), 6)
         rows.append(row)
-    write_csv(QUERIES / "pixel_box_realisability.csv", rows)
+    write_csv(QUERIES / "pixel_box_realizability.csv", rows)
     print(f"{len(rows)} counterexamples checked")
 
 

@@ -17,7 +17,7 @@ def test_encoding_equals_direct_convolution(padding, family, s):
         assert np.allclose(b + z * w, encoding.perturb(image, family, s, z, padding), atol=1e-12)
 
 
-def test_colour_channels_use_the_same_kernel():
+def test_color_channels_use_the_same_kernel():
     image = RNG.random((3, 8, 8))
     b, w = encoding.encode(image, "motion45", 5)
     for c in range(3):

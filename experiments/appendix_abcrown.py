@@ -2,9 +2,9 @@
 
 The networks and the images are those of the VNN-COMP 2022 benchmarks (fetch_appendix.py). Each
 instance names a CIFAR-10 test image; its VNNLIB box is used only to check that the image and the
-normalisation are right (the box centre must be the normalised image wherever the box was not
-clipped at [0, 1]). The networks take normalised input (x - mean) / std, so the kernel layer is
-built in pixel space and then normalised: b' = (b - mean) / std, w' = w / std. This is the same
+normalization are right (the box center must be the normalized image wherever the box was not
+clipped at [0, 1]). The networks take normalized input (x - mean) / std, so the kernel layer is
+built in pixel space and then normalized: b' = (b - mean) / std, w' = w / std. This is the same
 affine map, folded into the prepended layer, and leaves the original network unchanged.
 
 Each query runs alpha,beta-CROWN with input splitting on z (configs/abcrown_appendix.yaml).
@@ -27,7 +27,7 @@ from convverify.networks import margin
 from convverify.onnx_export import strength_query, with_kernel_layer
 from table2_abcrown import cifar10_test
 
-NORMALISATION = {
+NORMALIZATION = {
     "oval21": ((0.485, 0.456, 0.406), (0.225, 0.225, 0.225)),
     "sri_resnet_a": ((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
 }
@@ -51,13 +51,13 @@ def read_box(path):
 def instances(benchmark, image_source="cifar"):
     """(network file, CIFAR-10 index, label, image) per VNN-COMP instance, after the checks.
 
-    image_source "cifar" is the CIFAR-10 test image; "box_centre" is the centre of the VNNLIB box
+    image_source "cifar" is the CIFAR-10 test image; "box_center" is the center of the VNNLIB box
     mapped back to pixels, which differs from it where the box was clipped at 0 or 1.
     """
     import onnxruntime as ort
 
     root = ROOT / "benchmarks" / benchmark
-    mean, std = (np.array(v).reshape(3, 1, 1) for v in NORMALISATION[benchmark])
+    mean, std = (np.array(v).reshape(3, 1, 1) for v in NORMALIZATION[benchmark])
     test_images, test_labels = cifar10_test()
     rows, sessions = [], {}
     with open(root / "instances.csv") as f:
@@ -67,17 +67,17 @@ def instances(benchmark, image_source="cifar"):
         lo, hi, label = read_box(root / spec)
         image = test_images[index].astype(np.float64)
         assert label == test_labels[index], (spec, label, test_labels[index])
-        normalised = ((image - mean) / std).reshape(-1)
+        normalized = ((image - mean) / std).reshape(-1)
         floor, ceiling = (((v - mean) / std * np.ones((3, 32, 32))).reshape(-1) for v in (0.0, 1.0))
         unclipped = (lo > floor + 1e-6) & (hi < ceiling - 1e-6)
-        assert np.all((lo - 1e-5 <= normalised) & (normalised <= hi + 1e-5)), spec
-        assert unclipped.sum() >= 100 and np.abs((lo + hi) / 2 - normalised)[unclipped].max() < 1e-5, spec
+        assert np.all((lo - 1e-5 <= normalized) & (normalized <= hi + 1e-5)), spec
+        assert unclipped.sum() >= 100 and np.abs((lo + hi) / 2 - normalized)[unclipped].max() < 1e-5, spec
         if net not in sessions:
             sessions[net] = ort.InferenceSession(str(root / net))
         session = sessions[net]
-        logits = session.run(None, {session.get_inputs()[0].name: normalised.reshape(1, 3, 32, 32).astype(np.float32)})[0][0]
+        logits = session.run(None, {session.get_inputs()[0].name: normalized.reshape(1, 3, 32, 32).astype(np.float32)})[0][0]
         assert logits.argmax() == label, spec
-        if image_source == "box_centre":
+        if image_source == "box_center":
             image = ((lo + hi) / 2).reshape(3, 32, 32) * std + mean
         rows.append((net, index, label, image))
     return rows, sessions
@@ -99,8 +99,8 @@ def batch_free(model):
     return model
 
 
-def normalised_layer(image, family, s, benchmark):
-    mean, std = (np.array(v).reshape(3, 1) for v in NORMALISATION[benchmark])
+def normalized_layer(image, family, s, benchmark):
+    mean, std = (np.array(v).reshape(3, 1) for v in NORMALIZATION[benchmark])
     b, w = encoding.encode(image, family, s)
     return ((b.reshape(3, -1) - mean) / std).reshape(-1), (w.reshape(3, -1) / std).reshape(-1)
 
@@ -126,7 +126,7 @@ def run_abcrown(a, onnx_path, spec, stem):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--benchmark", required=True, choices=sorted(NORMALISATION))
+    ap.add_argument("--benchmark", required=True, choices=sorted(NORMALIZATION))
     ap.add_argument("--abcrown-dir", required=True)
     ap.add_argument("--abcrown-python", default=sys.executable)
     ap.add_argument("--device", default="cpu")
@@ -136,13 +136,13 @@ def main():
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=1)
     ap.add_argument("--limit", type=int, help="run only the first LIMIT queries of this shard (smoke test)")
-    ap.add_argument("--image", default="cifar", choices=["cifar", "box_centre"])
+    ap.add_argument("--image", default="cifar", choices=["cifar", "box_center"])
     ap.add_argument("--queries", help="CSV with image, kernel, s, zbar: run only these queries")
     ap.add_argument("--out")
     a = ap.parse_args()
     import onnx
 
-    name = f"table{4 if a.benchmark == 'oval21' else 5}_{a.benchmark}" + ("" if a.image == "cifar" else "_box_centre")
+    name = f"table{4 if a.benchmark == 'oval21' else 5}_{a.benchmark}" + ("" if a.image == "cifar" else "_box_center")
     out = Path(a.out) if a.out else QUERIES / (f"{name}.csv" if a.shards == 1 else f"{name}_shard{a.shard}.csv")
     work = WORK / name / f"shard{a.shard}"
     work.mkdir(parents=True, exist_ok=True)
@@ -163,7 +163,7 @@ def main():
     for n, (family, s, i, zbar) in enumerate(todo, 1):
         net, index, label, image = listed[i]
         if current != (family, s, i):
-            b, w = normalised_layer(image, family, s, a.benchmark)
+            b, w = normalized_layer(image, family, s, a.benchmark)
             onnx.save(batch_free(with_kernel_layer(ROOT / "benchmarks" / a.benchmark / net, b, w)), work / "query.onnx")
             current = (family, s, i)
         spec = work / "query.vnnlib"
@@ -176,7 +176,7 @@ def main():
             z = float(found.group(1)) if found else None
             if z is not None and -np.spacing(np.float32(zbar)) <= z <= zbar + np.spacing(np.float32(zbar)):
                 z = min(max(z, 0.0), zbar)
-                mean, std = (np.array(v).reshape(3, 1, 1) for v in NORMALISATION[a.benchmark])
+                mean, std = (np.array(v).reshape(3, 1, 1) for v in NORMALIZATION[a.benchmark])
                 x = encoding.perturb(image, family, s, z).reshape(3, 32, 32)
                 x = ((x - mean) / std).astype(np.float32).reshape(1, 3, 32, 32)
                 session = sessions[net]

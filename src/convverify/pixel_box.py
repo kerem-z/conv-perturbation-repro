@@ -6,7 +6,7 @@ from .networks import margin, onnxruntime_forward
 KERNEL_CLASSES = ("convex", "free")
 
 
-def neighbourhood_box(image, s):
+def neighborhood_box(image, s):
     x = np.asarray(image, dtype=np.float64)
     h = s // 2
     windows_lo = np.lib.stride_tricks.sliding_window_view(np.pad(x, h, constant_values=np.inf), (s, s))

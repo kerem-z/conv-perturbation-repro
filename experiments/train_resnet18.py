@@ -13,7 +13,7 @@ import torchvision.transforms as T
 MEAN, STD = (0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616)
 
 
-class Normalise(nn.Module):
+class Normalize(nn.Module):
     def __init__(self):
         super().__init__()
         self.register_buffer("mean", torch.tensor(MEAN).view(1, 3, 1, 1))
@@ -55,7 +55,7 @@ def main():
                                                generator=generator, pin_memory=amp)
     test_loader = torch.utils.data.DataLoader(test, batch_size=500, num_workers=2)
 
-    model = nn.Sequential(Normalise(), torchvision.models.resnet18(weights=None, num_classes=10)).to(device)
+    model = nn.Sequential(Normalize(), torchvision.models.resnet18(weights=None, num_classes=10)).to(device)
     opt = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9, weight_decay=5e-4, nesterov=True)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs)
     scaler = torch.amp.GradScaler("cuda", enabled=amp)

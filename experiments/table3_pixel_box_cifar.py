@@ -1,8 +1,8 @@
 """Table 3 of the paper (the pixel box) on the CIFAR-10 networks: oval21, sri_resnet_a and ResNet18.
 
-For every colour channel each pixel may move between the darkest and the brightest value of its
-s x s window (pixel_box.neighbourhood_box, applied per channel). The box is mapped to the network's
-input space (normalised for oval21 and sri_resnet_a; the two ResNet18 files take [0, 1] pixels) and
+For every color channel each pixel may move between the darkest and the brightest value of its
+s x s window (pixel_box.neighborhood_box, applied per channel). The box is mapped to the network's
+input space (normalized for oval21 and sri_resnet_a; the two ResNet18 files take [0, 1] pixels) and
 written as an ordinary VNNLIB box. alpha,beta-CROWN runs with PGD first and branch and bound on the
 ReLUs (configs/abcrown_pixel_box.yaml). A counterexample counts only if it lies in the box and
 ONNX Runtime gives it a margin <= 0 on the original network.
@@ -20,8 +20,8 @@ import numpy as np
 from common import QUERIES, ROOT, WORK, append_csv, read_csv
 from convverify.networks import margin
 from convverify.onnx_export import box_query, rewrite_maxpool
-from convverify.pixel_box import neighbourhood_box
-from appendix_abcrown import NORMALISATION, batch_free, instances
+from convverify.pixel_box import neighborhood_box
+from appendix_abcrown import NORMALIZATION, batch_free, instances
 from table2_abcrown import cifar10_test
 
 NETWORKS = ("oval21", "sri_resnet_a", "authors_resnet18", "my_resnet18")
@@ -36,7 +36,7 @@ def load(benchmark, work, image_source="cifar"):
     import onnx
     import onnxruntime as ort
 
-    if benchmark in NORMALISATION:
+    if benchmark in NORMALIZATION:
         listed, sessions = instances(benchmark, image_source)
         prepared = {}
         for net in sessions:
@@ -56,9 +56,9 @@ def load(benchmark, work, image_source="cifar"):
 
 
 def to_input(x, benchmark):
-    if benchmark not in NORMALISATION:
+    if benchmark not in NORMALIZATION:
         return x
-    mean, std = (np.array(v).reshape(3, 1, 1) for v in NORMALISATION[benchmark])
+    mean, std = (np.array(v).reshape(3, 1, 1) for v in NORMALIZATION[benchmark])
     return (x - mean) / std
 
 
@@ -90,13 +90,13 @@ def main():
     ap.add_argument("--timeout", type=float, default=300.0)
     ap.add_argument("--wall", type=float, default=700.0)
     ap.add_argument("--limit", type=int)
-    ap.add_argument("--image", choices=("cifar", "box_centre"), default="cifar",
-                    help="oval21 and sri_resnet_a only: the CIFAR-10 image or the VNNLIB box centre")
+    ap.add_argument("--image", choices=("cifar", "box_center"), default="cifar",
+                    help="oval21 and sri_resnet_a only: the CIFAR-10 image or the VNNLIB box center")
     ap.add_argument("--out")
     a = ap.parse_args()
-    if a.image == "box_centre" and a.benchmark not in NORMALISATION:
-        ap.error("--image box_centre needs oval21 or sri_resnet_a")
-    suffix = "_box_centre" if a.image == "box_centre" else ""
+    if a.image == "box_center" and a.benchmark not in NORMALIZATION:
+        ap.error("--image box_center needs oval21 or sri_resnet_a")
+    suffix = "_box_center" if a.image == "box_center" else ""
     out = Path(a.out) if a.out else OUT.with_name(f"{OUT.stem}{suffix}.csv")
     work = WORK / f"table3_pixel_box_cifar{suffix}" / a.benchmark
     work.mkdir(parents=True, exist_ok=True)
@@ -107,7 +107,7 @@ def main():
     print(f"{len(todo)} queries to run", flush=True)
     for n, (s, i) in enumerate(todo, 1):
         net, path, session, index, label, image = listed[i]
-        lo, hi = (np.stack(c) for c in zip(*(neighbourhood_box(channel, s) for channel in image)))
+        lo, hi = (np.stack(c) for c in zip(*(neighborhood_box(channel, s) for channel in image)))
         lo, hi = to_input(lo, a.benchmark).reshape(-1), to_input(hi, a.benchmark).reshape(-1)
         spec = work / "query.vnnlib"
         spec.write_text(box_query(lo, hi, label))

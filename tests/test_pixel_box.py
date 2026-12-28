@@ -1,12 +1,12 @@
 import numpy as np
 
 from convverify import encoding, kernels
-from convverify.pixel_box import closest_kernel_distance, neighbourhood_box
+from convverify.pixel_box import closest_kernel_distance, neighborhood_box
 
 
 def test_box_contains_every_blur():
     image = np.random.default_rng(1).random((10, 10))
-    lo, hi = neighbourhood_box(image, 5)
+    lo, hi = neighborhood_box(image, 5)
     for family in ("box", "motion0", "motion45"):
         for z in (0.3, 1.0):
             x = encoding.perturb(image, family, 5, z).reshape(10, 10)

@@ -1,9 +1,9 @@
 """Join the shard files of a split run into one file of results/queries.
 
-    python experiments/merge_shards.py table5_sri_resnet_a_box_centre
+    python experiments/merge_shards.py table5_sri_resnet_a_box_center
 
-reads results/queries/table5_sri_resnet_a_box_centre_shard*.csv and writes
-results/queries/table5_sri_resnet_a_box_centre.csv, sorted by family, size, image and strength.
+reads results/queries/table5_sri_resnet_a_box_center_shard*.csv and writes
+results/queries/table5_sri_resnet_a_box_center.csv, sorted by family, size, image and strength.
 The shard files are left in place.
 """
 import sys

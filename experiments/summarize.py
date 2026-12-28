@@ -7,7 +7,7 @@ from convverify import kernels
 from convverify.encoding import PADDINGS
 
 ANGLE_READINGS = {
-    "0 degrees is the centre column": {},
+    "0 degrees is the center column": {},
     "0 and 90 degrees swapped": {"motion0": "motion90", "motion90": "motion0"},
     "45 and 135 degrees swapped": {"motion45": "motion135", "motion135": "motion45"},
     "both swapped": {"motion0": "motion90", "motion90": "motion0", "motion45": "motion135", "motion135": "motion45"},
@@ -56,7 +56,7 @@ def table3():
     for r in read_csv(QUERIES / "table3_pixel_box.csv"):
         venus[int(r["s"])][r["status"]] += 1
     distances = defaultdict(list)
-    for r in read_csv(QUERIES / "pixel_box_realisability.csv"):
+    for r in read_csv(QUERIES / "pixel_box_realizability.csv"):
         distances[int(r["s"])].append(r)
     rows = []
     for s in (3, 5, 7, 9):
@@ -105,8 +105,8 @@ def folding_ablation():
 
 
 def appendix_tables():
-    # "" uses the CIFAR-10 test images, "_box_centre" the centres of the VNNLIB input boxes.
-    for (table, benchmark, n), variant in product(((4, "oval21", 30), (5, "sri_resnet_a", 72)), ("", "_box_centre")):
+    # "" uses the CIFAR-10 test images, "_box_center" the centers of the VNNLIB input boxes.
+    for (table, benchmark, n), variant in product(((4, "oval21", 30), (5, "sri_resnet_a", 72)), ("", "_box_center")):
         paths = [QUERIES / f"table{table}_{benchmark}{variant}.csv"]
         if not paths[0].exists():
             continue

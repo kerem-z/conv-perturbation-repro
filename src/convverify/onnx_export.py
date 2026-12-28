@@ -58,7 +58,7 @@ def box_query(lo, hi, label, n_classes=10):
     return "\n".join(lines)
 
 
-def prepend_normalisation(src, dst, mean, std):
+def prepend_normalization(src, dst, mean, std):
     m = onnx.load(str(src))
     g = m.graph
     old = g.input[0].name
